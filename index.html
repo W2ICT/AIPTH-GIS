@@ -2,7 +2,16 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,maximum-scale=1.0,user-scalable=no"/>
+  <meta name="theme-color" content="#0d2040"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="AIP TH EFB"/>
+  <link rel="manifest" href="manifest.webmanifest"/>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
+  <script>/* EFB mode: decide before first paint (saved choice, else touch device / narrow screen) */
+  (function(){try{var p=localStorage.getItem('efbMode');var on=p?p==='on':(matchMedia('(pointer:coarse)').matches||innerWidth<=1100);if(on)document.documentElement.classList.add('efb');}catch(e){}})();</script>
   <title>AIP Thailand GIS System</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
@@ -497,6 +506,138 @@
       .htitle{display:none;}
     }
   </style>
+  <style id="efb-css">
+    /* ══════════════════════════════════════════════════════════════
+       EFB MODE — Electronic-Flight-Bag shell for phone & iPad
+       Active only when <html class="efb">. Classic desktop UI untouched.
+       ══════════════════════════════════════════════════════════════ */
+    :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--efb-hdr:52px;--efb-tabh:64px;}
+    .efb-status,#efbTabbar,#efbMore,#efbToast,.efb-sheet-head{display:none;}
+
+    html.efb,html.efb body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;}
+    html.efb body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;padding-left:var(--sal);padding-right:var(--sar);}
+    html.efb input,html.efb textarea,html.efb .wx-raw,html.efb .leaflet-popup-content{-webkit-user-select:text;user-select:text;}
+
+    /* ── status bar (top) ── */
+    html.efb header{flex-wrap:nowrap;gap:10px;padding:calc(var(--sat) + 5px) 12px 5px;min-height:calc(48px + var(--sat));}
+    html.efb .header-right,html.efb .quicklinks,html.efb .htitle p,html.efb .hbadge,html.efb .sb-toggle,html.efb .stats{display:none !important;}
+    html.efb .htitle h1{font-size:14px;letter-spacing:.4px;white-space:nowrap;}
+    html.efb .efb-status{display:flex;align-items:center;gap:7px;margin-left:auto;}
+    .efb-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;padding:3px 9px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);line-height:1.15;color:#fff;font-family:ui-monospace,'SF Mono',Consolas,monospace;}
+    .efb-chip small{font-size:8px;letter-spacing:1px;color:rgba(255,255,255,.55);font-family:'Segoe UI',system-ui,sans-serif;font-weight:700;}
+    .efb-chip b{font-size:15px;font-weight:700;letter-spacing:.3px;}
+    .efb-chip.zulu{border-color:rgba(56,189,248,.6);background:rgba(14,165,233,.16);}
+    .efb-chip.zulu b{font-size:17px;color:#7dd3fc;}
+    .efb-chip.airac.ok{border-color:rgba(34,197,94,.55);}
+    .efb-chip.airac.ok small:last-child{color:#4ade80;}
+    .efb-chip.airac.warn{border-color:rgba(245,158,11,.7);}
+    .efb-chip.airac.warn small:last-child{color:#fbbf24;}
+    .efb-chip.airac.exp{border-color:rgba(239,68,68,.8);background:rgba(239,68,68,.18);}
+    .efb-chip.airac.exp small:last-child{color:#f87171;}
+    #efbGps{display:none;gap:7px;}
+    #efbGps.on{display:flex;}
+    #efbGps b{color:#fcd34d;}
+    @media (max-width:680px){ html.efb .htitle{display:none;} .efb-chip.local,.efb-chip.alt{display:none !important;} .efb-chip{min-width:50px;padding:3px 7px;} .efb-chip b{font-size:14px;} .efb-chip.zulu b{font-size:15px;} }
+
+    /* ── bottom tab bar ── */
+    html.efb #efbTabbar{display:flex;flex-shrink:0;position:relative;z-index:1100;height:calc(var(--efb-tabh) + var(--sab));padding-bottom:var(--sab);background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -4px 16px var(--shadow);}
+    .efb-tab{flex:1;min-width:0;background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 10px/1 'Segoe UI',system-ui,sans-serif;letter-spacing:.6px;cursor:pointer;position:relative;padding:0 2px;}
+    .efb-tab .ic{font-size:22px;line-height:1;filter:grayscale(.55) opacity(.85);}
+    .efb-tab.active{color:var(--accent2);}
+    .efb-tab.active .ic{filter:none;}
+    .efb-tab.active::before{content:'';position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent);}
+    .efb-tab.live{color:#fcd34d;}
+    .efb-tab.live .ic{filter:none;}
+    .efb-tab:active{background:var(--surface2);}
+    @media (max-height:480px){ :root{--efb-tabh:46px;} .efb-tab .lb{display:none;} .efb-tab .ic{font-size:20px;} }
+
+    /* ── sheets: sidebar + More ── */
+    html.efb #sidebar,html.efb #efbMore{position:fixed !important;z-index:1050;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);box-shadow:0 0 34px var(--shadow);overflow:hidden;width:auto !important;min-width:0 !important;transition:transform .26s cubic-bezier(.2,.8,.2,1) !important;}
+    html.efb #sidebar{left:var(--sal);right:var(--sar);bottom:calc(var(--efb-tabh) + var(--sab));height:70vh;height:70dvh;border-radius:18px 18px 0 0;transform:translateY(calc(100% + 90px));}
+    html.efb #efbMore{left:var(--sal);right:var(--sar);bottom:calc(var(--efb-tabh) + var(--sab));max-height:78vh;max-height:78dvh;border-radius:18px 18px 0 0;transform:translateY(calc(100% + 90px));overflow-y:auto;}
+    html.efb #sidebar.efb-open,html.efb #efbMore.efb-open{transform:none;}
+    @media (min-width:768px){
+      html.efb #sidebar{top:var(--efb-hdr);bottom:calc(var(--efb-tabh) + var(--sab));left:var(--sal);right:auto;width:380px !important;height:auto;border-radius:0 16px 16px 0;transform:translateX(-108%);}
+      html.efb #efbMore{top:var(--efb-hdr);bottom:calc(var(--efb-tabh) + var(--sab));left:auto;right:var(--sar);width:400px !important;max-height:none;border-radius:16px 0 0 16px;transform:translateX(108%);}
+    }
+    html.efb .efb-sheet-head{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;flex-shrink:0;border-bottom:1px solid var(--border);position:relative;}
+    html.efb #efbMore .efb-sheet-head{position:sticky;top:0;background:var(--surface);z-index:2;}
+    html.efb .efb-sheet-head::before{content:'';position:absolute;top:5px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--border2);}
+    @media (min-width:768px){ html.efb .efb-sheet-head::before{display:none;} }
+    .efb-sheet-head span{flex:1;font-size:16px;font-weight:800;letter-spacing:.5px;color:var(--text);}
+    .efb-sheet-head button{width:40px;height:40px;border-radius:50%;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:17px;cursor:pointer;}
+    html.efb #mobileBackdrop{z-index:1040;}
+
+    /* sheet tab filtering */
+    html.efb #sidebar[data-tab="airports"] .layer-panel{display:none;}
+    html.efb #sidebar[data-tab="layers"] .search-box,html.efb #sidebar[data-tab="layers"] .op-filter,html.efb #sidebar[data-tab="layers"] .sidebar-hdr,html.efb #sidebar[data-tab="layers"] .airport-list,
+    html.efb #sidebar[data-tab="tools"] .search-box,html.efb #sidebar[data-tab="tools"] .op-filter,html.efb #sidebar[data-tab="tools"] .sidebar-hdr,html.efb #sidebar[data-tab="tools"] .airport-list{display:none;}
+    html.efb #sidebar[data-tab="layers"] .layer-panel:not(.pnl-layers),html.efb #sidebar[data-tab="tools"] .pnl-layers{display:none;}
+    html.efb #sidebar[data-tab="layers"] .pnl-layers .lp-header{display:none;}
+    html.efb #sidebar[data-tab="layers"] .pnl-layers .lp-body{max-height:none !important;opacity:1 !important;pointer-events:auto !important;padding:8px 10px 14px !important;}
+    html.efb #sidebar[data-tab="layers"],html.efb #sidebar[data-tab="tools"]{overflow-y:auto;-webkit-overflow-scrolling:touch;}
+    html.efb #sidebar[data-tab="layers"] .efb-sheet-head,html.efb #sidebar[data-tab="tools"] .efb-sheet-head{position:sticky;top:0;background:var(--surface);z-index:2;}
+    html.efb #sidebar[data-tab="tools"] .lp-body:not(.collapsed){max-height:none;}
+    html.efb #sidebar .airport-list{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 10px calc(14px + var(--sab));}
+    html.efb #sidebar .search-box{padding:12px 12px 0;}
+
+    /* ── touch-sized controls ── */
+    html.efb #searchInput{font-size:16px;padding:12px 12px 12px 38px;border-radius:12px;}
+    html.efb .search-wrap .si{font-size:16px;left:13px;}
+    html.efb .op-filter{padding:10px 12px;gap:6px;}
+    html.efb .op-pill{font-size:12px;padding:7px 12px;border-radius:16px;}
+    html.efb .sidebar-hdr{font-size:12px;padding:10px 14px 4px;}
+    html.efb #airportCount{font-size:12px;padding:2px 9px;}
+    html.efb .ap-item{padding:10px;gap:11px;border-radius:12px;margin-bottom:4px;min-height:54px;}
+    html.efb .ap-icon{width:38px;height:38px;border-radius:9px;font-size:17px;}
+    html.efb .ap-icao{font-size:16px;}
+    html.efb .ap-name{font-size:13px;}
+    html.efb .ap-sub{font-size:11px;}
+    html.efb .aip-lnk{width:40px;height:40px;border-radius:10px;font-size:16px;}
+    html.efb .layer-row{padding:11px 10px;gap:12px;margin-bottom:3px;border-radius:12px;min-height:50px;}
+    html.efb .layer-row:active{background:var(--surface2);}
+    html.efb .layer-dot{width:16px;height:16px;}
+    html.efb .layer-label{font-size:15px;}
+    html.efb .ltog{width:48px;height:28px;border-radius:14px;}
+    html.efb .ltog::after{width:22px;height:22px;top:3px;left:3px;}
+    html.efb .ltog.on::after{left:23px;}
+    html.efb .lp-header{padding:15px 14px;gap:10px;min-height:52px;}
+    html.efb .lp-title{font-size:13px;}
+    html.efb .lp-body input,html.efb .lp-body select{font-size:16px;}
+    html.efb .lp-body button{min-height:40px;}
+
+    html.efb .leaflet-bar a,html.efb .leaflet-touch .leaflet-bar a{width:46px;height:46px;line-height:46px;font-size:22px;}
+    html.efb .leaflet-rot-ctrl button{width:46px;height:42px;}
+    html.efb .leaflet-control-layers-toggle{width:46px;height:46px;}
+    html.efb .leaflet-popup-content-wrapper{border-radius:14px;}
+    html.efb .leaflet-popup-content{max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+    html.efb .leaflet-popup-close-button{width:38px !important;height:38px !important;font-size:26px !important;line-height:34px !important;padding:0 !important;text-align:center !important;}
+    @media (min-width:641px){ html.efb #rtafHud{left:12px;} }
+    html.efb #distTool{max-height:50vh;max-height:50dvh;}
+
+    /* ── More sheet ── */
+    .efb-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px;}
+    .efb-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:86px;padding:10px 6px;border-radius:14px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font:700 12px/1.2 'Segoe UI',system-ui,sans-serif;text-align:center;cursor:pointer;}
+    .efb-tile .ic{font-size:27px;line-height:1;}
+    .efb-tile:active{transform:scale(.97);background:var(--bg);}
+    .efb-tile.on{border-color:var(--accent);background:rgba(14,165,233,.16);color:var(--accent2);}
+    .efb-sec{padding:6px 16px 4px;font-size:11px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;}
+    .efb-links{display:flex;flex-direction:column;padding:0 6px 6px;}
+    .efb-links a,.efb-links button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 12px;border:0;border-bottom:1px solid var(--border2);background:none;color:var(--text);font:600 15px 'Segoe UI',system-ui,sans-serif;text-decoration:none;text-align:left;cursor:pointer;}
+    .efb-links a:active,.efb-links button:active{background:var(--surface2);}
+    .efb-links .ql-text{display:inline;}
+    .efb-foot{padding:10px 16px calc(14px + var(--sab));font-size:11px;line-height:1.55;color:var(--muted);}
+    .efb-foot b{color:var(--text2);}
+
+    #efbToast{position:fixed;left:50%;bottom:calc(var(--efb-tabh) + var(--sab) + 14px);transform:translateX(-50%);z-index:3000;max-width:86vw;padding:10px 16px;border-radius:12px;background:rgba(15,23,42,.94);color:#fff;border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:600;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;}
+    html.efb #efbToast{display:block;}
+    #efbToast.show{opacity:1;}
+
+    /* own-ship marker */
+    .own-ac{width:40px;height:40px;transition:transform .4s linear;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7));}
+    .own-ac svg{width:100%;height:100%;}
+    #efbToggleBtn{font-size:13px !important;font-weight:800;}
+  </style>
 </head>
 <body>
 
@@ -507,10 +648,23 @@
   <div class="hlogo">✈</div>
   <div class="htitle">
     <h1>AIP Thailand GIS System</h1>
-    <p>Civil Aviation Authority of Thailand (CAAT) · AIRAC 2026-10-01</p>
+    <p>Civil Aviation Authority of Thailand (CAAT) · AIRAC 2026-10-29</p>
+  </div>
+
+  <!-- EFB status bar (visible only in EFB mode) -->
+  <div class="efb-status">
+    <div id="efbGps">
+      <div class="efb-chip"><small>GS KT</small><b id="efbGs">---</b></div>
+      <div class="efb-chip"><small>TRK</small><b id="efbTrk">---</b></div>
+      <div class="efb-chip alt"><small>ALT FT</small><b id="efbAlt">---</b></div>
+    </div>
+    <div class="efb-chip airac ok" id="efbAirac"><small>AIRAC</small><b id="efbAiracV">----</b><small id="efbAiracS"></small></div>
+    <div class="efb-chip local"><small>ICT UTC+7</small><b id="efbLoc">--:--</b></div>
+    <div class="efb-chip zulu"><small>UTC</small><b id="efbUtc">--:--:--Z</b></div>
   </div>
 
   <div class="header-right">
+    <button class="theme-btn" id="efbToggleBtn" onclick="efbSetMode(true)" title="EFB mode (tablet / phone)">EFB</button>
     <button class="theme-btn" id="mobileSbBtn" onclick="toggleMobileSidebar()" title="Menu" style="display:none;">☰</button>
     <button class="theme-btn" id="btn3D" onclick="toggle3DMode()" title="3D Globe View">🌐</button>
     <button class="theme-btn" id="btnDist" onclick="toggleDist()" title="Distance Measure (M)">📏</button>
@@ -549,7 +703,7 @@
 
     <!-- LAYERS PANEL (collapsible) -->
     <div class="layer-panel">
-      <div class="lp-header collapsed" id="lph-layers" onclick="togglePanel('layers')"
+      <div class="lp-header collapsed" id="lph-layers" onclick="togglePanel('layers')">
         <span style="font-size:11px;">🗂</span>
         <span class="lp-title">Layers</span>
         <span style="font-size:9px;color:var(--muted);margin-right:4px;" id="lp-count-layers">1/11</span>
@@ -978,9 +1132,38 @@
 <div class="stats">
   <div>Aerodromes: <span id="stAP">48</span></div>
   <div>Nav Aids: <span id="stNavAids">60</span></div>
-  <div>AIRAC: <span>2026-10-01</span></div>
+  <div>AIRAC: <span>2026-10-29</span></div>
   <div id="coordDisp">Lat: — Lon: —</div>
 </div>
+
+<!-- ══ EFB: bottom tab bar + More sheet + toast (visible only in html.efb) ══ -->
+<nav id="efbTabbar" aria-label="EFB navigation">
+  <button class="efb-tab active" data-tab="map"      onclick="efbSheet(null)"><span class="ic">🗺</span><span class="lb">MAP</span></button>
+  <button class="efb-tab"        data-tab="airports" onclick="efbSheet('airports')"><span class="ic">🛬</span><span class="lb">AIRPORTS</span></button>
+  <button class="efb-tab"        data-tab="layers"   onclick="efbSheet('layers')"><span class="ic">🗂</span><span class="lb">LAYERS</span></button>
+  <button class="efb-tab"        data-tab="tools"    onclick="efbSheet('tools')"><span class="ic">🧰</span><span class="lb">TOOLS</span></button>
+  <button class="efb-tab"        data-tab="own" id="efbTabOwn" onclick="efbOwn()"><span class="ic">🧭</span><span class="lb" id="efbOwnLbl">OWN-SHIP</span></button>
+  <button class="efb-tab"        data-tab="more"     onclick="efbSheet('more')"><span class="ic">☰</span><span class="lb">MORE</span></button>
+</nav>
+
+<div id="efbMore" aria-label="More">
+  <div class="efb-sheet-head"><span>MORE</span><button onclick="efbSheet(null)" aria-label="Close">✕</button></div>
+  <div class="efb-tiles">
+    <button class="efb-tile" id="efbT-dist" onclick="efbAct('dist')"><span class="ic">📏</span>Measure</button>
+    <button class="efb-tile" id="efbT-3d"   onclick="efbAct('3d')"><span class="ic">🌐</span>3D Globe</button>
+    <button class="efb-tile" onclick="efbAct('home')"><span class="ic">🏠</span>Reset View</button>
+    <button class="efb-tile" onclick="efbAct('theme')"><span class="ic">🌓</span><span id="efbThemeLbl">Day / Night</span></button>
+    <button class="efb-tile" id="efbT-wake" onclick="efbWake()"><span class="ic">🔆</span>Keep Screen On</button>
+    <button class="efb-tile" onclick="efbAct('aip')"><span class="ic">📖</span>Open eAIP</button>
+    <button class="efb-tile" onclick="efbAct('fs')"><span class="ic">⛶</span>Full Screen</button>
+    <button class="efb-tile" onclick="efbAct('north')"><span class="ic">⬆</span>North Up</button>
+    <button class="efb-tile" onclick="efbSetMode(false)"><span class="ic">🖥</span>Classic View</button>
+  </div>
+  <div class="efb-sec">Links</div>
+  <div class="efb-links" id="efbLinks"></div>
+  <div class="efb-foot" id="efbFoot"></div>
+</div>
+<div id="efbToast"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
@@ -1087,10 +1270,10 @@ const airports = [
   {icao:"VTSY",name:"Yala / Betong Airport",                         city:"Betong, Yala",      lat:5.7877,lon:101.1471,elev:"738 ft", op:"DOA"},
   {icao:"VTUZ",name:"Khon Kaen / Nam Phong Air Force Base",          city:"Nam Phong, Khon Kaen",lat:16.6528,lon:102.9678,elev:"750 ft",op:"RTAF"},
 ];
-airports.forEach(a=>{ a.url=`https://aip.caat.or.th/2026-10-01-AIRAC/html/eAIP/VT-AD-2.${a.icao}-en-GB.html`; });
+airports.forEach(a=>{ a.url=`https://aip.caat.or.th/2026-10-29-AIRAC/html/eAIP/VT-AD-2.${a.icao}-en-GB.html`; });
 
 // ═══════════════════════════════════════════
-// RADIO NAVIGATION AIDS DATA (ENR 4.1 + AD 2.19) — verified against AIRAC 2026-10-01
+// RADIO NAVIGATION AIDS DATA (ENR 4.1 + AD 2.19) — verified against AIRAC 2026-10-29
 // ═══════════════════════════════════════════
 const navAids = [
   // ── DVOR/DME ──────────────────────────────
@@ -1132,7 +1315,7 @@ const navAids = [
   {id:'CMP', name:'Chum Phae',     type:'DVOR/DME',freq:'112.9 MHz',ch:'CH 76X', lat:16.6353,lon:101.9889,elev:'270 m',ap:''},
   {id:'CPN', name:'Chumphon',      type:'DVOR/DME',freq:'110.0 MHz',ch:'CH 37X', lat:10.7111,lon:99.3656, elev:'6 m',  ap:'VTSE'},
   {id:'RYN', name:'Rayong/U-Tapao',type:'DVOR/DME',freq:'112.5 MHz',ch:'CH 72X', lat:12.7786,lon:101.6764,elev:'0 m',  ap:'VTBU'},
-  // ── NDB (ENR 4.1 + AD 2.19, AIRAC 2026-10-01) ──
+  // ── NDB (ENR 4.1 + AD 2.19, AIRAC 2026-10-29) ──
   // TAK NDB (TK, 332 kHz) decommissioned AIRAC 2026-09-03 — routes now via RNAV points BEVKU/ISKIV
   {id:"THS",name:"Sukhothai NDB",type:"NDB",freq:"292 kHz",ch:"",lat:17.2352,lon:99.8220,elev:"—",ap:"VTPO"},
   {id:"TL",name:"Takhli NDB",type:"NDB",freq:"350 kHz",ch:"",lat:15.2760,lon:100.2975,elev:"—",ap:"VTPI"},
@@ -2267,7 +2450,7 @@ function flyToNav(lat,lon,id){
 // ═══════════════════════════════════════════
 // ATS AIRSPACE
 //   The visual layer was removed 2026-09-27 (user: rarely used, decluttering sidebar).
-//   CTR/TMA/Alfa CTA below regenerated from ENR 2.1 (AIRAC 2026-10-01; arcs expanded to polygons).
+//   CTR/TMA/Alfa CTA below regenerated from ENR 2.1 (AIRAC 2026-10-29; arcs expanded to polygons).
 //   `atsAirspace` itself is KEPT — still read by scanZones() for the Terrain & Airspace
 //   Profile PDF export, which is unrelated to the map layer.
 // ═══════════════════════════════════════════
@@ -2352,7 +2535,7 @@ const atsAirspace=[
 //   for the Terrain & Airspace Profile PDF export.
 // ═══════════════════════════════════════════
 const prohibitedAreas=[
-  {id:"VTP4", name:"MUANG KOM",        upper:"FL 240",  lower:"GND",activity:"MON-FRI H24",      coords:["150700N 1005900E","150700N 1005000E","145500N 1005000E","145500N 1005900E"]},
+  {id:"VTP4", name:"MUANG KOM",        upper:"FL 240",  lower:"GND",activity:"MON-FRI 0000-1000",      coords:["150700N 1005900E","150700N 1005000E","145500N 1005000E","145500N 1005900E"]},
   {id:"VTP7", name:"SATTAHIP",         upper:"UNL",     lower:"GND",activity:"H24",              circle:{c:"123845N 1005300E",r:4}},
   {id:"VTP36", name:"KHAO SOIDAO TAI", upper:"5,000 ft", lower:"GND", activity:"Sunset-Sunrise", latlng:[[12.9369,102.2139],[13.2201,102.2139],[13.2194,102.2342],[13.2173,102.2544],[13.2139,102.2744],[13.2091,102.2941],[13.2030,102.3134],[13.1956,102.3322],[13.1869,102.3504],[13.1770,102.3680],[13.1660,102.3848],[13.1538,102.4008],[13.1405,102.4159],[13.1263,102.4299],[13.1112,102.4430],[13.0952,102.4549],[13.0784,102.4656],[13.0609,102.4751],[13.0429,102.4834],[13.0243,102.4903],[13.0053,102.4959],[12.9860,102.5000],[12.9664,102.5028],[12.9467,102.5042],[12.9269,102.5042],[12.9072,102.5028],[12.8876,102.4999],[12.8683,102.4957],[12.8493,102.4901],[12.8307,102.4831],[12.8127,102.4749],[12.7953,102.4653],[12.7785,102.4546],[12.7625,102.4427],[12.7474,102.4296],[12.7332,102.4155],[12.7200,102.4005],[12.7078,102.3845],[12.6968,102.3677],[12.6869,102.3501],[12.6783,102.3319],[12.6709,102.3131],[12.6648,102.2939],[12.6600,102.2742],[12.6566,102.2543],[12.6545,102.2341],[12.6538,102.2139]]},
   {id:"VTP37", name:"KHAO KHLONG OA", upper:"5,000 ft", lower:"GND", activity:"Sunset-Sunrise", latlng:[[12.5719,102.6097],[12.4070,102.7785],[12.3959,102.7664],[12.3857,102.7534],[12.3764,102.7397],[12.3680,102.7255],[12.3606,102.7106],[12.3542,102.6953],[12.3489,102.6795],[12.3447,102.6634],[12.3416,102.6471],[12.3397,102.6305],[12.3388,102.6139],[12.3391,102.5972],[12.3405,102.5806],[12.3430,102.5642],[12.3467,102.5479],[12.3515,102.5320],[12.3573,102.5165],[12.3642,102.5013],[12.3720,102.4868],[12.3809,102.4728],[12.3907,102.4595],[12.4014,102.4469],[12.4129,102.4351],[12.4251,102.4242],[12.4381,102.4141],[12.4518,102.4050],[12.4660,102.3969],[12.4807,102.3899],[12.4959,102.3839],[12.5115,102.3790],[12.5274,102.3752],[12.5434,102.3726],[12.5596,102.3712],[12.5759,102.3709],[12.5922,102.3717],[12.6083,102.3737],[12.6243,102.3769],[12.6400,102.3812],[12.6554,102.3866],[12.6704,102.3931],[12.6849,102.4007],[12.6989,102.4093],[12.7122,102.4188],[12.7249,102.4293],[12.7368,102.4407]]},
@@ -2389,7 +2572,7 @@ const restrictedAreas=[
 // Format for coords arrays: [[lat,lon], ...]  — use latlng property
 const dangerAreas=[
   // ── กลุ่ม Ratchaburi / Central ───────────
-  // VTD2 is a single area in ENR 5.1 (AIRAC 2026-10-01). Arc-bounded areas (VTD8C-F, 20, 34, 41A, 46, 58,
+  // VTD2 is a single area in ENR 5.1 (AIRAC 2026-10-29). Arc-bounded areas (VTD8C-F, 20, 34, 41A, 46, 58,
   // 59, 61, 63, 64, 77) and semicircles (VTP36/37) are expanded into polygons from the published arc data.
   // VTTRA temporary reserved areas (ENR 5.1 part 6) are not included.
   {id:"VTD2", name:"LOP BURI", upper:"6,000 ft", lower:"GND", activity:"MON-FRI 0000-1000", latlng:[[15.1211,100.1694],[15.1167,100.8333],[14.9167,100.8333],[14.9167,101.0903],[14.7103,101.0914],[14.6103,101.0903],[14.6167,100.1500]]},
@@ -2429,7 +2612,7 @@ const dangerAreas=[
   {id:"VTD28", name:"SATTAHIP", upper:"FL 150", lower:"GND", activity:"By NOTAM", latlng:[[12.8417,100.8283],[12.8550,100.8617],[12.7800,100.8917],[12.7633,100.8600]]},
   {id:"VTD29", name:"HIN RAKIT, PATTANI", upper:"FL 150", lower:"GND", activity:"By NOTAM", circle:{c:"064400N 1014400E",r:3}},
   // VTD31 — Referenced in VTBL departure procedures & Takhli CTR exclusion zone
-  // (NOT listed in ENR 5.1 AIRAC 2026-10-01 — local approximation, not an AIP-published area; associated with Khok Kathiam RTAF / VTBL)
+  // (NOT listed in ENR 5.1 AIRAC 2026-10-29 — local approximation, not an AIP-published area; associated with Khok Kathiam RTAF / VTBL)
   // Using Takhli CTR exclusion reference: ~12 NM radius centered on Khok Kathiam (145228.7N 1003948.2E)
   {id:"VTD31", name:"KHOK KATHIAM / TAKHLI (VTBL)", upper:"5,500 ft",  lower:"GND",  activity:"H24 (Local Flight Operations — see VTBL AD 2.22)",
    circle:{c:"145229N 1003948E", r:12}},
@@ -2885,7 +3068,7 @@ LS.heliRadius = false;
 LG.bkkVtr = L.layerGroup();
 LS.bkkVtr = false;
 const VTR_NM = 1852;
-const VTR_AIP_URL = 'https://aip.caat.or.th/2026-10-01-AIRAC/html/eAIP/VT-ENR-5.1-en-GB.html#ENR-5.1';
+const VTR_AIP_URL = 'https://aip.caat.or.th/2026-10-29-AIRAC/html/eAIP/VT-ENR-5.1-en-GB.html#ENR-5.1';
 const VTR_AREAS = [
   {id:'VTR1',  name:'BANGKOK CITY',        lat:13.76500000, lon:100.53833333, nm:10},
   {id:'VTR2',  name:'CHITRLADA PALACE',    lat:13.76810556, lon:100.52123333, nm:1},
@@ -2938,7 +3121,7 @@ function vtrRenderCtl(){
       <span style="flex:1;min-width:0;cursor:pointer;" onclick="vtrZoom('${a.id}')" title="${a.name} · ${a.nm} NM (คลิกเพื่อซูม)"><b>${a.id}</b> <span style="color:var(--muted)">${a.nm}NM</span></span>
       <input type="range" min="0" max="100" value="${Math.round(a.op*100)}" style="width:70px;" oninput="vtrOpacity('${a.id}',this.value)" ${a.on?'':'disabled'}>
       <span id="vtrop-${a.id}" style="width:32px;text-align:right;color:var(--muted);">${Math.round(a.op*100)}%</span>
-    </div>`).join('') + `<a href="${VTR_AIP_URL}" target="_blank" rel="noopener" style="display:block;margin-top:4px;font-size:11px;color:var(--accent2);text-decoration:none;">📖 AIP ENR 5.1 (CAAT, AIRAC 2026-10-01) ↗</a>`;
+    </div>`).join('') + `<a href="${VTR_AIP_URL}" target="_blank" rel="noopener" style="display:block;margin-top:4px;font-size:11px;color:var(--accent2);text-decoration:none;">📖 AIP ENR 5.1 (CAAT, AIRAC 2026-10-29) ↗</a>`;
 }
 
 const HELI_FUEL_DENSITY   = 0.80;   // kg/L  (Project Settings)
@@ -4718,7 +4901,7 @@ async function exportDistPDF(btn){
     doc.setTextColor(20);doc.text('Distance Measure',mg,18);
     doc.setFontSize(8);doc.setFont('helvetica','normal');
     doc.setTextColor(130);
-    doc.text(`Thailand AIP GIS  •  AIRAC 2026-10-01  •  ${now}`,mg,24);
+    doc.text(`Thailand AIP GIS  •  AIRAC 2026-10-29  •  ${now}`,mg,24);
     doc.setTextColor(0);doc.setDrawColor(180);doc.line(mg,27,W-mg,27);
     let y=33;
 
@@ -4904,7 +5087,7 @@ async function exportNavlog(btn){
     doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(100);
     doc.text(`Aircraft: ${acft}`,mg+90,y-3);
     doc.text(`Date: ${today}`,mg+145,y-3);
-    doc.text(`Thailand AIP GIS  •  AIRAC 2026-10-01`,mg+90,y+2.5);
+    doc.text(`Thailand AIP GIS  •  AIRAC 2026-10-29`,mg+90,y+2.5);
     y+=5;
     doc.setDrawColor(139,92,246);doc.setLineWidth(0.5);doc.line(mg,y,W-mg,y);
     y+=4;
@@ -5382,6 +5565,12 @@ function applyResponsive(){
   const sb   = document.getElementById('sidebar');
   const mbBtn= document.getElementById('mobileSbBtn');
   const tog  = document.getElementById('sbToggle');
+  if(document.documentElement.classList.contains('efb')){   // EFB shell owns the sidebar (bottom sheet / docked panel)
+    mbBtn.style.display = 'none'; tog.style.display = 'none';
+    sb.classList.remove('collapsed','mobile-open'); sb.style.top = '';
+    setTimeout(()=>map.invalidateSize(),260);
+    return;
+  }
   if(isMobile()){
     mbBtn.style.display = 'flex';
     tog.style.display   = 'none';
@@ -5805,7 +5994,7 @@ async function loadWXIntoPopup(icao, force=false){
 // AIRAC STATUS
 // ═══════════════════════════════════════════
 function checkAIRAC(){
-  const AIRAC_DATE = new Date('2026-10-01');
+  const AIRAC_DATE = new Date('2026-10-29');
   const nextAIRAC  = new Date(AIRAC_DATE.getTime() + 28*86400000);
   const days = Math.ceil((nextAIRAC - new Date()) / 86400000);
   const nextStr = nextAIRAC.toISOString().split('T')[0];
@@ -5827,7 +6016,7 @@ function checkAIRAC(){
   }
 }
 function openAIP(){
-  window.open('https://aip.caat.or.th/2026-10-01-AIRAC/html/index-en-GB.html','_blank');
+  window.open('https://aip.caat.or.th/2026-10-29-AIRAC/html/index-en-GB.html','_blank');
 }
 checkAIRAC();
 setInterval(checkAIRAC, 3600000);
@@ -6389,5 +6578,226 @@ function fetchRtafData(){
     </div>
   </div>
 </div>
+<script id="efb-js">
+// ═══════════════════════════════════════════════════════════════
+// EFB MODE — status bar (UTC/ICT clock, AIRAC), tab bar, sheets,
+// own-ship (GPS), keep-awake, PWA registration.
+// ═══════════════════════════════════════════════════════════════
+(function(){
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const AIRAC_EFF = '2026-10-29';           // keep in sync with AIRAC bump
+  let cur = null;                           // open sheet name
+  const isEfb   = () => root.classList.contains('efb');
+  const isPhone = () => window.innerWidth < 768;
+  const pad = n => String(n).padStart(2,'0');
+  const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const wake = {lock:null, want:false};
+
+  function toast(msg, ms){
+    const t = $('efbToast'); if(!t) return;
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), ms||2400);
+  }
+
+  // ── AIRAC chip ──
+  function airacId(eff){
+    const D = 28*864e5, A = Date.UTC(2026,0,22);       // cycle 2601 effective date
+    const y = new Date(eff).getUTCFullYear();
+    const first = A + D*Math.ceil((Date.UTC(y,0,1)-A)/D);
+    return String(y%100) + pad(Math.round((eff-first)/D)+1);
+  }
+  function updAirac(){
+    const el = $('efbAirac'); if(!el) return;
+    const eff = Date.parse(AIRAC_EFF+'T00:00:00Z'), next = new Date(eff+28*864e5);
+    const days = Math.ceil((next - Date.now())/864e5);
+    el.className = 'efb-chip airac ' + (days<0 ? 'exp' : days<=7 ? 'warn' : 'ok');
+    $('efbAiracV').textContent = airacId(eff);
+    $('efbAiracS').textContent = days<0 ? 'EXPIRED' : 'TO '+pad(next.getUTCDate())+' '+MON[next.getUTCMonth()];
+    el.title = 'AIRAC '+AIRAC_EFF+' · next cycle '+next.toISOString().slice(0,10)+(days<0?' — OUTDATED':' ('+days+' d)');
+  }
+
+  // ── clock ──
+  function tick(){
+    const d = new Date();
+    $('efbUtc').textContent = pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds())+'Z';
+    const l = new Date(d.getTime()+7*3600e3);
+    $('efbLoc').textContent = pad(l.getUTCHours())+':'+pad(l.getUTCMinutes());
+  }
+
+  // ── sheets ──
+  const TITLES = {airports:'AIRPORTS', layers:'LAYERS', tools:'TOOLS', more:'MORE'};
+  function setTabs(){
+    document.querySelectorAll('#efbTabbar .efb-tab').forEach(b=>{
+      if(b.dataset.tab==='own') return;
+      b.classList.toggle('active', b.dataset.tab === (cur||'map'));
+    });
+  }
+  function sheet(name){
+    if(!isEfb()) return;
+    if(name && name===cur) name = null;          // tap the active tab again = close
+    cur = name;
+    const sb = $('sidebar'), more = $('efbMore');
+    const isSB = name==='airports' || name==='layers' || name==='tools';
+    if(isSB){ sb.dataset.tab = name; $('efbSheetTitle').textContent = TITLES[name]; }
+    sb.classList.toggle('efb-open', isSB);
+    more.classList.toggle('efb-open', name==='more');
+    $('mobileBackdrop').classList.toggle('show', !!name && isPhone());
+    if(name==='more') refreshMore();
+    setTabs();
+  }
+  window.efbSheet = sheet;
+  const _cmo = window.closeMobileOverlays;
+  window.closeMobileOverlays = function(){
+    if(isEfb()){ if(cur) sheet(cur); $('mobileBackdrop').classList.remove('show'); }
+    else _cmo();
+  };
+
+  // ── More-sheet actions ──
+  window.efbAct = function(a){
+    if(a==='dist'){ sheet(null); toggleDist(); }
+    else if(a==='3d'){ sheet(null); toggle3DMode(); }
+    else if(a==='home'){ sheet(null); map.setView([13,101],6); }
+    else if(a==='theme'){ toggleTheme(); refreshMore(); }
+    else if(a==='aip'){ openAIP(); }
+    else if(a==='north'){ try{ if(map.setBearing) map.setBearing(0); }catch(e){} sheet(null); }
+    else if(a==='fs'){
+      try{
+        if(document.fullscreenElement) document.exitFullscreen();
+        else if(root.requestFullscreen) root.requestFullscreen();
+        else if(root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+        else toast('iPhone/iPad: Share → Add to Home Screen เพื่อเปิดเต็มจอ', 4200);
+      }catch(e){ toast('Full screen ไม่รองรับ'); }
+    }
+  };
+  function refreshMore(){
+    const on = (id, v)=>{ const e=$(id); if(e) e.classList.toggle('on', !!v); };
+    on('efbT-dist', $('btnDist') && $('btnDist').classList.contains('active'));
+    on('efbT-3d',   $('btn3D')   && $('btn3D').classList.contains('active'));
+    on('efbT-wake', wake.lock);
+    const th = $('efbThemeLbl'); if(th) th.textContent = root.getAttribute('data-theme')==='dark' ? 'Night → Day' : 'Day → Night';
+    $('efbFoot').innerHTML = '<b>AIRAC '+airacId(Date.parse(AIRAC_EFF+'T00:00:00Z'))+'</b> · effective '+AIRAC_EFF+' · Source: CAAT eAIP Thailand<br>⚠ เครื่องมือช่วยวางแผนเท่านั้น — ไม่ใช่ข้อมูลทางการสำหรับการเดินอากาศ ตรวจสอบกับ AIP/NOTAM ฉบับจริงก่อนทำการบินเสมอ<br>ติดตั้งเป็นแอป: iOS/iPadOS → Share → Add to Home Screen · Android → ⋮ → Install app';
+  }
+
+  // ── keep screen awake ──
+  window.efbWake = async function(){
+    try{
+      if(wake.lock){ wake.want = false; await wake.lock.release(); wake.lock = null; toast('ปิด Keep Screen On'); }
+      else if('wakeLock' in navigator){
+        wake.lock = await navigator.wakeLock.request('screen'); wake.want = true;
+        wake.lock.addEventListener('release', ()=>{ wake.lock = null; refreshMore(); });
+        toast('จอจะไม่ดับขณะเปิดแอป');
+      } else toast('เบราว์เซอร์นี้ไม่รองรับ Keep Screen On');
+    }catch(e){ toast('เปิด Keep Screen On ไม่สำเร็จ'); }
+    refreshMore();
+  };
+  document.addEventListener('visibilitychange', async ()=>{
+    if(document.visibilityState==='visible' && wake.want && !wake.lock){
+      try{ wake.lock = await navigator.wakeLock.request('screen'); }catch(e){}
+    }
+  });
+
+  // ── own-ship (GPS) ──
+  const own = {state:0, id:null, mk:null, acc:null, el:null};
+  const PLANE = '<svg viewBox="0 0 100 100"><polygon points="50,6 57,30 94,57 94,66 57,55 55,80 68,90 68,95 50,91 32,95 32,90 45,80 43,55 6,66 6,57 43,30" fill="#fcd34d" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/></svg>';
+  function ownLabel(){
+    $('efbTabOwn').classList.toggle('live', own.state>0);
+    $('efbOwnLbl').textContent = own.state===0 ? 'OWN-SHIP' : own.state===1 ? 'FOLLOW' : 'FREE';
+  }
+  function ownFix(p){
+    const c = p.coords, ll = [c.latitude, c.longitude];
+    if(!own.mk){
+      own.el = document.createElement('div'); own.el.className = 'own-ac'; own.el.innerHTML = PLANE;
+      own.mk  = L.marker(ll,{icon:L.divIcon({className:'',html:own.el,iconSize:[40,40],iconAnchor:[20,20]}),zIndexOffset:9000,interactive:false}).addTo(map);
+      own.acc = L.circle(ll,{radius:c.accuracy||50,color:'#fcd34d',weight:1,fillOpacity:.08,interactive:false}).addTo(map);
+    } else { own.mk.setLatLng(ll); own.acc.setLatLng(ll).setRadius(c.accuracy||50); }
+    const gs  = c.speed!=null ? Math.round(c.speed*1.943844) : null;
+    const trk = (c.heading!=null && !isNaN(c.heading) && (c.speed||0)>0.8) ? Math.round(c.heading) : null;
+    if(trk!=null && own.el) own.el.style.transform = 'rotate('+trk+'deg)';
+    $('efbGs').textContent  = gs==null ? '---' : gs;
+    $('efbTrk').textContent = trk==null ? '---' : String(trk).padStart(3,'0')+'°';
+    $('efbAlt').textContent = c.altitude!=null ? Math.round(c.altitude*3.28084).toLocaleString() : '---';
+    $('efbGps').classList.add('on');
+    if(own.state===1) map.setView(ll, Math.max(map.getZoom(), 9), {animate:true});
+  }
+  function ownStart(){
+    if(!navigator.geolocation){ toast('อุปกรณ์นี้ไม่รองรับ GPS'); return false; }
+    own.id = navigator.geolocation.watchPosition(ownFix, e=>{
+      toast(e.code===1 ? 'ไม่ได้รับอนุญาตใช้ตำแหน่ง — เปิด Location ใน Settings' : 'รับสัญญาณ GPS ไม่ได้', 3600);
+      ownStop();
+    },{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+    return true;
+  }
+  function ownStop(){
+    if(own.id!=null) navigator.geolocation.clearWatch(own.id);
+    own.id = null; own.state = 0;
+    if(own.mk){ map.removeLayer(own.mk); map.removeLayer(own.acc); own.mk = own.acc = own.el = null; }
+    $('efbGps').classList.remove('on'); ownLabel();
+  }
+  window.efbOwn = function(){
+    if(!isEfb()) return;
+    if(cur) sheet(cur);
+    if(own.state===0){ if(ownStart()){ own.state = 1; toast('Own-ship: FOLLOW'); } }
+    else if(own.state===1){ own.state = 2; toast('Own-ship: FREE (แผนที่ไม่ตามเครื่อง)'); }
+    else { ownStop(); toast('Own-ship: OFF'); }
+    ownLabel();
+  };
+
+  // ── mode switching ──
+  function sizeVars(){
+    const h = document.querySelector('header');
+    if(h) root.style.setProperty('--efb-hdr', h.offsetHeight+'px');
+  }
+  function applyMode(on){
+    root.classList.toggle('efb', on);
+    try{ localStorage.setItem('efbMode', on?'on':'off'); }catch(e){}
+    if(!on){
+      cur = null; $('sidebar').classList.remove('efb-open'); $('efbMore').classList.remove('efb-open');
+      $('mobileBackdrop').classList.remove('show'); setTabs();
+    }
+    sizeVars(); if(typeof applyResponsive==='function') applyResponsive();
+    setTimeout(()=>{ try{ map.invalidateSize(); }catch(e){} }, 300);
+  }
+  window.efbSetMode = function(on){ applyMode(on); toast(on ? 'EFB mode' : 'Classic view'); };
+
+  // ── init ──
+  function init(){
+    const sb = $('sidebar');
+    if(sb && !sb.querySelector('.efb-sheet-head')){
+      const hd = document.createElement('div'); hd.className = 'efb-sheet-head';
+      hd.innerHTML = '<span id="efbSheetTitle">AIRPORTS</span><button onclick="efbSheet(null)" aria-label="Close">✕</button>';
+      sb.insertBefore(hd, sb.firstChild);
+      const lp = $('lph-layers'); if(lp) lp.parentElement.classList.add('pnl-layers');
+    }
+    const box = $('efbLinks'), ql = document.querySelector('.quicklinks');
+    if(box && ql && !box.children.length){
+      ql.querySelectorAll('.ql-btn').forEach(n=>{ const c = n.cloneNode(true); c.className = ''; box.appendChild(c); });
+    }
+    // phone: choosing an airport drops the sheet so the map is visible
+    const al = $('airportList');
+    if(al) al.addEventListener('click', e=>{
+      if(!isEfb() || !e.target.closest('.ap-item') || e.target.closest('.aip-lnk')) return;
+      if(isPhone() && cur==='airports') setTimeout(()=>sheet('airports'), 180);
+    });
+
+    updAirac(); tick(); setInterval(tick, 1000); setInterval(updAirac, 600000);
+    sizeVars();
+    window.addEventListener('resize', ()=>{
+      sizeVars();
+      if(isEfb() && !isPhone()) $('mobileBackdrop').classList.remove('show');
+    });
+    window.addEventListener('orientationchange', ()=>setTimeout(()=>{ sizeVars(); map.invalidateSize(); }, 350));
+    if(typeof ResizeObserver!=='undefined'){ const h = document.querySelector('header'); if(h) new ResizeObserver(sizeVars).observe(h); }
+    if(isEfb() && typeof applyResponsive==='function') applyResponsive();
+    setTimeout(()=>{ try{ map.invalidateSize(); }catch(e){} }, 400);
+
+    // PWA — needs https or localhost; skipped silently for file://
+    if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    }
+  }
+  init();
+})();
+</script>
 </body>
 </html>
