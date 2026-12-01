@@ -648,7 +648,7 @@
   <div class="hlogo">✈</div>
   <div class="htitle">
     <h1>AIP Thailand GIS System</h1>
-    <p>Civil Aviation Authority of Thailand (CAAT) · AIRAC 2026-10-29</p>
+    <p>Civil Aviation Authority of Thailand (CAAT) · AIRAC 2026-11-26</p>
   </div>
 
   <!-- EFB status bar (visible only in EFB mode) -->
@@ -1132,7 +1132,7 @@
 <div class="stats">
   <div>Aerodromes: <span id="stAP">48</span></div>
   <div>Nav Aids: <span id="stNavAids">60</span></div>
-  <div>AIRAC: <span>2026-10-29</span></div>
+  <div>AIRAC: <span>2026-11-26</span></div>
   <div id="coordDisp">Lat: — Lon: —</div>
 </div>
 
@@ -1270,10 +1270,10 @@ const airports = [
   {icao:"VTSY",name:"Yala / Betong Airport",                         city:"Betong, Yala",      lat:5.7877,lon:101.1471,elev:"738 ft", op:"DOA"},
   {icao:"VTUZ",name:"Khon Kaen / Nam Phong Air Force Base",          city:"Nam Phong, Khon Kaen",lat:16.6528,lon:102.9678,elev:"750 ft",op:"RTAF"},
 ];
-airports.forEach(a=>{ a.url=`https://aip.caat.or.th/2026-10-29-AIRAC/html/eAIP/VT-AD-2.${a.icao}-en-GB.html`; });
+airports.forEach(a=>{ a.url=`https://aip.caat.or.th/2026-11-26-AIRAC/html/eAIP/VT-AD-2.${a.icao}-en-GB.html`; });
 
 // ═══════════════════════════════════════════
-// RADIO NAVIGATION AIDS DATA (ENR 4.1 + AD 2.19) — verified against AIRAC 2026-10-29
+// RADIO NAVIGATION AIDS DATA (ENR 4.1 + AD 2.19) — verified against AIRAC 2026-11-26
 // ═══════════════════════════════════════════
 const navAids = [
   // ── DVOR/DME ──────────────────────────────
@@ -1306,7 +1306,7 @@ const navAids = [
   {id:'SKL', name:'Songkhla',      type:'DVOR/DME',freq:'113.5 MHz',ch:'CH 82X', lat:7.1886, lon:100.6042,elev:'5 m',  ap:'VTSH'},
   {id:'SMU', name:'Samui',         type:'DVOR/DME',freq:'117.6 MHz',ch:'CH 123X',lat:9.5469, lon:100.0617,elev:'0 m',  ap:'VTSM'},
   {id:'STN', name:'Surat Thani',   type:'DVOR/DME',freq:'110.6 MHz',ch:'CH 43X', lat:9.1294, lon:99.1347, elev:'0 m',  ap:'VTSB'},
-  {id:'TRN', name:'Trang',         type:'DVOR/DME',freq:'116.6 MHz',ch:'CH 113X',lat:7.5089, lon:99.6261, elev:'30 m', ap:'VTST'},
+  {id:'TRN', name:'Trang',         type:'DVOR/DME',freq:'115.9 MHz',ch:'CH 106X',lat:7.5089, lon:99.6261, elev:'30 m', ap:'VTST'},
   {id:'UBL', name:'Ubon',          type:'DVOR/DME',freq:'112.7 MHz',ch:'CH 74X', lat:15.2453,lon:104.8658,elev:'120 m',ap:'VTUU'},
   {id:'UDN', name:'Udon Thani',    type:'DVOR/DME',freq:'114.3 MHz',ch:'CH 90X', lat:17.3847,lon:102.7750,elev:'180 m',ap:'VTUD'},
   {id:'BUT', name:'U-Tapao',       type:'DVOR/DME',freq:'110.8 MHz',ch:'CH 45X', lat:12.6667,lon:101.0006,elev:'18 m', ap:'VTBU'},
@@ -1315,7 +1315,7 @@ const navAids = [
   {id:'CMP', name:'Chum Phae',     type:'DVOR/DME',freq:'112.9 MHz',ch:'CH 76X', lat:16.6353,lon:101.9889,elev:'270 m',ap:''},
   {id:'CPN', name:'Chumphon',      type:'DVOR/DME',freq:'110.0 MHz',ch:'CH 37X', lat:10.7111,lon:99.3656, elev:'6 m',  ap:'VTSE'},
   {id:'RYN', name:'Rayong/U-Tapao',type:'DVOR/DME',freq:'112.5 MHz',ch:'CH 72X', lat:12.7786,lon:101.6764,elev:'0 m',  ap:'VTBU'},
-  // ── NDB (ENR 4.1 + AD 2.19, AIRAC 2026-10-29) ──
+  // ── NDB (ENR 4.1 + AD 2.19, AIRAC 2026-11-26) ──
   // TAK NDB (TK, 332 kHz) decommissioned AIRAC 2026-09-03 — routes now via RNAV points BEVKU/ISKIV
   {id:"THS",name:"Sukhothai NDB",type:"NDB",freq:"292 kHz",ch:"",lat:17.2352,lon:99.8220,elev:"—",ap:"VTPO"},
   {id:"TL",name:"Takhli NDB",type:"NDB",freq:"350 kHz",ch:"",lat:15.2760,lon:100.2975,elev:"—",ap:"VTPI"},
@@ -2450,7 +2450,7 @@ function flyToNav(lat,lon,id){
 // ═══════════════════════════════════════════
 // ATS AIRSPACE
 //   The visual layer was removed 2026-09-27 (user: rarely used, decluttering sidebar).
-//   CTR/TMA/Alfa CTA below regenerated from ENR 2.1 (AIRAC 2026-10-29; arcs expanded to polygons).
+//   CTR/TMA/Alfa CTA below regenerated from ENR 2.1 (AIRAC 2026-11-26; arcs expanded to polygons).
 //   `atsAirspace` itself is KEPT — still read by scanZones() for the Terrain & Airspace
 //   Profile PDF export, which is unrelated to the map layer.
 // ═══════════════════════════════════════════
@@ -2572,7 +2572,7 @@ const restrictedAreas=[
 // Format for coords arrays: [[lat,lon], ...]  — use latlng property
 const dangerAreas=[
   // ── กลุ่ม Ratchaburi / Central ───────────
-  // VTD2 is a single area in ENR 5.1 (AIRAC 2026-10-29). Arc-bounded areas (VTD8C-F, 20, 34, 41A, 46, 58,
+  // VTD2 is a single area in ENR 5.1 (AIRAC 2026-11-26). Arc-bounded areas (VTD8C-F, 20, 34, 41A, 46, 58,
   // 59, 61, 63, 64, 77) and semicircles (VTP36/37) are expanded into polygons from the published arc data.
   // VTTRA temporary reserved areas (ENR 5.1 part 6) are not included.
   {id:"VTD2", name:"LOP BURI", upper:"6,000 ft", lower:"GND", activity:"MON-FRI 0000-1000", latlng:[[15.1211,100.1694],[15.1167,100.8333],[14.9167,100.8333],[14.9167,101.0903],[14.7103,101.0914],[14.6103,101.0903],[14.6167,100.1500]]},
@@ -2612,7 +2612,7 @@ const dangerAreas=[
   {id:"VTD28", name:"SATTAHIP", upper:"FL 150", lower:"GND", activity:"By NOTAM", latlng:[[12.8417,100.8283],[12.8550,100.8617],[12.7800,100.8917],[12.7633,100.8600]]},
   {id:"VTD29", name:"HIN RAKIT, PATTANI", upper:"FL 150", lower:"GND", activity:"By NOTAM", circle:{c:"064400N 1014400E",r:3}},
   // VTD31 — Referenced in VTBL departure procedures & Takhli CTR exclusion zone
-  // (NOT listed in ENR 5.1 AIRAC 2026-10-29 — local approximation, not an AIP-published area; associated with Khok Kathiam RTAF / VTBL)
+  // (NOT listed in ENR 5.1 AIRAC 2026-11-26 — local approximation, not an AIP-published area; associated with Khok Kathiam RTAF / VTBL)
   // Using Takhli CTR exclusion reference: ~12 NM radius centered on Khok Kathiam (145228.7N 1003948.2E)
   {id:"VTD31", name:"KHOK KATHIAM / TAKHLI (VTBL)", upper:"5,500 ft",  lower:"GND",  activity:"H24 (Local Flight Operations — see VTBL AD 2.22)",
    circle:{c:"145229N 1003948E", r:12}},
@@ -3068,7 +3068,7 @@ LS.heliRadius = false;
 LG.bkkVtr = L.layerGroup();
 LS.bkkVtr = false;
 const VTR_NM = 1852;
-const VTR_AIP_URL = 'https://aip.caat.or.th/2026-10-29-AIRAC/html/eAIP/VT-ENR-5.1-en-GB.html#ENR-5.1';
+const VTR_AIP_URL = 'https://aip.caat.or.th/2026-11-26-AIRAC/html/eAIP/VT-ENR-5.1-en-GB.html#ENR-5.1';
 const VTR_AREAS = [
   {id:'VTR1',  name:'BANGKOK CITY',        lat:13.76500000, lon:100.53833333, nm:10},
   {id:'VTR2',  name:'CHITRLADA PALACE',    lat:13.76810556, lon:100.52123333, nm:1},
@@ -3121,7 +3121,7 @@ function vtrRenderCtl(){
       <span style="flex:1;min-width:0;cursor:pointer;" onclick="vtrZoom('${a.id}')" title="${a.name} · ${a.nm} NM (คลิกเพื่อซูม)"><b>${a.id}</b> <span style="color:var(--muted)">${a.nm}NM</span></span>
       <input type="range" min="0" max="100" value="${Math.round(a.op*100)}" style="width:70px;" oninput="vtrOpacity('${a.id}',this.value)" ${a.on?'':'disabled'}>
       <span id="vtrop-${a.id}" style="width:32px;text-align:right;color:var(--muted);">${Math.round(a.op*100)}%</span>
-    </div>`).join('') + `<a href="${VTR_AIP_URL}" target="_blank" rel="noopener" style="display:block;margin-top:4px;font-size:11px;color:var(--accent2);text-decoration:none;">📖 AIP ENR 5.1 (CAAT, AIRAC 2026-10-29) ↗</a>`;
+    </div>`).join('') + `<a href="${VTR_AIP_URL}" target="_blank" rel="noopener" style="display:block;margin-top:4px;font-size:11px;color:var(--accent2);text-decoration:none;">📖 AIP ENR 5.1 (CAAT, AIRAC 2026-11-26) ↗</a>`;
 }
 
 const HELI_FUEL_DENSITY   = 0.80;   // kg/L  (Project Settings)
@@ -4901,7 +4901,7 @@ async function exportDistPDF(btn){
     doc.setTextColor(20);doc.text('Distance Measure',mg,18);
     doc.setFontSize(8);doc.setFont('helvetica','normal');
     doc.setTextColor(130);
-    doc.text(`Thailand AIP GIS  •  AIRAC 2026-10-29  •  ${now}`,mg,24);
+    doc.text(`Thailand AIP GIS  •  AIRAC 2026-11-26  •  ${now}`,mg,24);
     doc.setTextColor(0);doc.setDrawColor(180);doc.line(mg,27,W-mg,27);
     let y=33;
 
@@ -5087,7 +5087,7 @@ async function exportNavlog(btn){
     doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(100);
     doc.text(`Aircraft: ${acft}`,mg+90,y-3);
     doc.text(`Date: ${today}`,mg+145,y-3);
-    doc.text(`Thailand AIP GIS  •  AIRAC 2026-10-29`,mg+90,y+2.5);
+    doc.text(`Thailand AIP GIS  •  AIRAC 2026-11-26`,mg+90,y+2.5);
     y+=5;
     doc.setDrawColor(139,92,246);doc.setLineWidth(0.5);doc.line(mg,y,W-mg,y);
     y+=4;
@@ -5994,7 +5994,7 @@ async function loadWXIntoPopup(icao, force=false){
 // AIRAC STATUS
 // ═══════════════════════════════════════════
 function checkAIRAC(){
-  const AIRAC_DATE = new Date('2026-10-29');
+  const AIRAC_DATE = new Date('2026-11-26');
   const nextAIRAC  = new Date(AIRAC_DATE.getTime() + 28*86400000);
   const days = Math.ceil((nextAIRAC - new Date()) / 86400000);
   const nextStr = nextAIRAC.toISOString().split('T')[0];
@@ -6016,7 +6016,7 @@ function checkAIRAC(){
   }
 }
 function openAIP(){
-  window.open('https://aip.caat.or.th/2026-10-29-AIRAC/html/index-en-GB.html','_blank');
+  window.open('https://aip.caat.or.th/2026-11-26-AIRAC/html/index-en-GB.html','_blank');
 }
 checkAIRAC();
 setInterval(checkAIRAC, 3600000);
@@ -6586,7 +6586,7 @@ function fetchRtafData(){
 (function(){
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
-  const AIRAC_EFF = '2026-10-29';           // keep in sync with AIRAC bump
+  const AIRAC_EFF = '2026-11-26';           // keep in sync with AIRAC bump
   let cur = null;                           // open sheet name
   const isEfb   = () => root.classList.contains('efb');
   const isPhone = () => window.innerWidth < 768;
